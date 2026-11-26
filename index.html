@@ -1,0 +1,1059 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RRB CBT COMPUTER INTRO</title>
+<style>
+    :root {
+        --bg-color: #121212;
+        --surface-color: #1e1e1e;
+        --primary-cyan: #00e5ff;
+        --primary-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --border-color: #333333;
+        
+        --color-not-visited: #9e9e9e;
+        --color-not-answered: #f44336;
+        --color-answered: #4caf50;
+        --color-marked: #9c27b0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* 100dvh prevents mobile browser URL bars from hiding the bottom elements */
+    body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Views */
+    .view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .view.active { display: flex; }
+    
+    /* Landing Page */
+    .landing-container { max-width: 800px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; }
+    .landing-container h1 { color: var(--primary-cyan); font-size: 2rem; margin-bottom: 20px; }
+    .instructions { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: left; margin-bottom: 30px; line-height: 1.6; }
+    .instructions h3 { color: var(--primary-cyan); margin-bottom: 15px; }
+    .instructions ul { margin-left: 20px; }
+    .start-btn { background: var(--primary-blue); color: #fff; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+    .start-btn:hover { background: #1565c0; transform: scale(1.05); }
+
+    /* Header */
+    .header { background-color: var(--surface-color); border-bottom: 2px solid var(--primary-cyan); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header h1 { font-size: 1.2rem; font-weight: 600; color: var(--primary-cyan); }
+    .timer-container { font-size: 1.2rem; font-weight: bold; background: #2a2a2a; padding: 5px 15px; border-radius: 5px; border: 1px solid var(--primary-blue); }
+    
+    /* Mobile Top Bar (Toggle Palette & Submit) */
+    .mobile-top-bar { display: none; width: 100%; flex-shrink: 0; z-index: 40; border-bottom: 1px solid var(--border-color); }
+    .mobile-top-bar button { flex: 1; padding: 12px; border: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-toggle-top { background: #2a2a2a; color: var(--primary-cyan); border-right: 1px solid var(--border-color) !important; }
+    .btn-submit-top { background: var(--color-answered); color: #fff; }
+
+    /* Main Layout */
+    .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+    
+    /* Quiz Left Panel */
+    .quiz-left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Question Scrolling Area */
+    .question-scroll-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px; }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; color: var(--primary-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+    .question-tamil { font-size: 1.1rem; line-height: 1.6; color: var(--primary-cyan); margin-bottom: 25px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 12px 15px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .option-label:hover { border-color: var(--primary-cyan); background: #333; }
+    .option-label input { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary-cyan); }
+    
+    /* Pinned Action Buttons Footer */
+    .action-buttons { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: var(--surface-color); border-top: 1px solid var(--border-color); z-index: 10; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); }
+    .btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; color: #fff; text-transform: uppercase; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; text-align: center; }
+    .btn-prev { background: #424242; }
+    .btn-prev:hover { background: #616161; }
+    .btn-clear { background: #f44336; }
+    .btn-clear:hover { background: #d32f2f; }
+    .btn-mark { background: var(--color-marked); }
+    .btn-mark:hover { background: #7b1fa2; }
+    .btn-save { background: var(--primary-blue); margin-left: auto; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* Palette Section */
+    .palette-section { width: 320px; background: var(--surface-color); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.3s ease; flex-shrink: 0; }
+    .palette-header { padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+    .q-bubble { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #fff; background: var(--color-not-visited); border: 2px solid transparent; }
+    .q-bubble.active { border-color: var(--primary-cyan); transform: scale(1.1); box-shadow: 0 0 8px var(--primary-cyan); }
+    
+    .status-0 { background: var(--color-not-visited); color: #000; } 
+    .status-1 { background: var(--color-not-answered); } 
+    .status-2 { background: var(--color-answered); } 
+    .status-3 { background: var(--color-marked); } 
+    .status-4 { background: var(--color-marked); position: relative; } 
+    .status-4::after { content: ''; position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; background: var(--color-answered); border-radius: 50%; border: 1px solid #fff; }
+
+    .legend { padding: 15px; font-size: 0.8rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-box { width: 15px; height: 15px; border-radius: 3px; }
+    .btn-submit-desktop { background: var(--color-answered); width: 100%; padding: 12px; }
+
+    /* Custom Modals (No native alerts) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--surface-color); padding: 30px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .modal-content h2 { color: var(--primary-cyan); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+    
+    /* Results View */
+    .results-container { max-width: 900px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; width: 100%; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+    .stat-box { background: #2a2a2a; padding: 20px; border-radius: 8px; border-bottom: 4px solid #666; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-box.st-score { border-color: var(--primary-cyan); grid-column: span 2; }
+    .stat-box.st-correct { border-color: var(--color-answered); }
+    .stat-box.st-wrong { border-color: var(--color-not-answered); }
+    .stat-box h3 { font-size: 2.5rem; margin-bottom: 5px; }
+    .stat-box.st-score h3 { font-size: 3.5rem; color: var(--primary-cyan); }
+    
+    /* Tabbed Review Section */
+    #detailed-review-section { display: none; margin-top: 40px; }
+    .review-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn { background: #2a2a2a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; min-width: 110px; text-align: center; transition: 0.2s; }
+    .tab-btn:hover { background: #333; }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid; }
+    .tab-btn[data-tab="correct"].active { border-color: var(--color-answered); background: rgba(76, 175, 80, 0.1); }
+    .tab-btn[data-tab="wrong"].active { border-color: var(--color-not-answered); background: rgba(244, 67, 54, 0.1); }
+    .tab-btn[data-tab="unattempted"].active { border-color: var(--color-not-visited); background: rgba(158, 158, 158, 0.1); }
+    
+    .tab-content { display: none; text-align: left; }
+    .tab-content.active { display: block; }
+    
+    .review-item { padding: 20px; background: #2a2a2a; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid var(--border-color); }
+    .review-item.correct { border-left-color: var(--color-answered); }
+    .review-item.wrong { border-left-color: var(--color-not-answered); }
+    .review-item.unattempted { border-left-color: var(--color-not-visited); }
+    
+    .answer-tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+    .tag-correct { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+    .tag-wrong { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+    .tag-unattempted { background: rgba(158, 158, 158, 0.2); color: #e0e0e0; border: 1px solid #9e9e9e; }
+    
+    .explanation-box { margin-top: 12px; padding: 12px; background: #1e1e1e; border-radius: 5px; border-left: 3px solid var(--primary-cyan); font-size: 0.95rem; line-height: 1.5; color: #ddd; }
+
+    /* MOBILE SPECIFIC OVERRIDES */
+    @media (max-width: 768px) {
+        .mobile-top-bar { display: flex; }
+        .palette-section { position: absolute; top: 0; right: 0; height: 100%; transform: translateX(100%); z-index: 100; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .palette-section.open { transform: translateX(0); }
+        
+        .result-grid { grid-template-columns: 1fr; }
+        .stat-box.st-score { grid-column: span 1; }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .btn-save { grid-column: span 2; margin-left: 0; padding: 15px; font-size: 1.1rem; order: 1; }
+        .btn-mark { order: 2; padding: 12px; }
+        .btn-clear { order: 3; padding: 12px; }
+        .btn-prev { grid-column: span 2; order: 4; padding: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing Page -->
+<div id="view-landing" class="view active">
+    <div class="landing-container">
+        <h1>RRB CBT: CS MAIN COMPONENTS</h1>
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <ul>
+                <li><strong>Total Questions:</strong> 50 (Bilingual: English & Tamil).</li>
+                <li><strong>Time Allotted:</strong> 15 Minutes.</li>
+                <li><strong>Marking Scheme:</strong> +1 mark for correct answers, <strong>-0.33 marks</strong> for incorrect answers.</li>
+                <li>Questions are shuffled automatically for every attempt.</li>
+                <li>Use the Question Palette to navigate. You can Mark questions for review.</li>
+                <li>Ensure you have a stable connection. Do not refresh the page during the exam.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">I am ready to begin</button>
+    </div>
+</div>
+
+<!-- VIEW 2: Main Quiz -->
+<div id="view-quiz" class="view">
+    
+    <div class="header">
+        <h1>COMPUTER INTRODUCTION 2</h1>
+        <div class="timer-container" id="timer">15:00</div>
+    </div>
+
+    <!-- Mobile Explicit Top Bar -->
+    <div class="mobile-top-bar">
+        <button class="btn-toggle-top" onclick="togglePalette()">☰ Question Palette</button>
+        <button class="btn-submit-top" onclick="showSubmitConfirm()">Submit Exam</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- Question Panel (Scrollable content + Fixed Footer) -->
+        <div class="quiz-left-panel">
+            
+            <div class="question-scroll-area">
+                <div class="q-header">
+                    <span id="q-no">Question 1</span>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Negative Marks: -0.33</span>
+                </div>
+                
+                <div class="question-text" id="q-text-en">Loading...</div>
+                <div class="question-tamil" id="q-text-ta">ஏற்றுகிறது...</div>
+                
+                <div class="options-list" id="options-container"></div>
+            </div>
+            
+            <!-- Fixed Action Buttons Footer -->
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveAndNext()">Save & Next ►</button>
+                <button class="btn btn-mark" onclick="markAndNext()">Mark & Next</button>
+                <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+                <button class="btn btn-prev" onclick="prevQuestion()">◄ Previous</button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Palette -->
+        <div class="palette-section" id="palette">
+            <div class="palette-header">
+                <span>Question Palette</span>
+                <button onclick="togglePalette()" class="btn btn-prev" style="padding: 5px; display: none;" id="close-palette-btn">X</button>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box status-2"></div> Answered</div>
+                <div class="legend-item"><div class="legend-box status-1"></div> Not Answered</div>
+                <div class="legend-item"><div class="legend-box status-0"></div> Not Visited</div>
+                <div class="legend-item"><div class="legend-box status-3"></div> Marked</div>
+                <div class="legend-item"><div class="legend-box status-4"></div> Ans & Marked</div>
+            </div>
+            <div style="padding: 15px;">
+                <button class="btn btn-submit btn-submit-desktop" onclick="showSubmitConfirm()">SUBMIT EXAM</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content">
+        <h2>Submit Exam?</h2>
+        <p>Are you sure you want to submit? You will not be able to change your answers.</p>
+        <p id="unanswered-warning" style="color: var(--color-not-answered); margin-top: 10px; font-weight: bold; display: none;"></p>
+        <div class="modal-actions">
+            <button class="btn btn-prev" onclick="closeSubmitConfirm()">No, Go Back</button>
+            <button class="btn btn-submit" style="width: auto; margin-top: 0; padding: 10px 20px;" onclick="submitExam()">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 3: Results & Review -->
+<div id="view-results" class="view">
+    <div class="results-container">
+        <h1 style="color: var(--primary-cyan); font-size: 2.2rem; margin-bottom: 20px;">Exam Submitted Successfully</h1>
+        
+        <div class="result-grid">
+            <div class="stat-box st-score">
+                <div>Final Score</div>
+                <h3 id="res-score">0.00</h3>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;">(Out of 50)</div>
+            </div>
+            <div class="stat-box st-correct">
+                <h3 id="res-correct">0</h3>
+                <div>Correct</div>
+            </div>
+            <div class="stat-box st-wrong">
+                <h3 id="res-wrong">0</h3>
+                <div>Incorrect</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 25px;">Unattempted Questions: <strong id="res-unattempted" style="color: #fff;">0</strong></p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;" id="post-exam-actions">
+            <button class="btn btn-save" onclick="showDetailedReview()">View Detailed Review</button>
+            <button class="btn btn-prev" onclick="location.reload()">Restart Quiz</button>
+        </div>
+        
+        <!-- 3-Section Tabbed Review -->
+        <div id="detailed-review-section">
+            <h2 style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Test Review</h2>
+            
+            <div class="review-tabs">
+                <button class="tab-btn" data-tab="correct" onclick="switchTab('correct')">Correct (<span id="tab-count-correct">0</span>)</button>
+                <button class="tab-btn" data-tab="wrong" onclick="switchTab('wrong')">Incorrect (<span id="tab-count-wrong">0</span>)</button>
+                <button class="tab-btn" data-tab="unattempted" onclick="switchTab('unattempted')">Unattempted (<span id="tab-count-unattempted">0</span>)</button>
+            </div>
+            
+            <div id="review-content-correct" class="tab-content"></div>
+            <div id="review-content-wrong" class="tab-content"></div>
+            <div id="review-content-unattempted" class="tab-content"></div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+const baseQuizData = [
+const baseQuizData = [
+    // ================= 45 STANDARD MCQS (Q1 - Q45) =================
+    // Block 1 (0, 1, 2, 3)
+    // 1 (a: 0)
+    {
+        qE: "The term GIGO (Garbage In, Garbage Out) is most closely related to which characteristic of a computer?",
+        qT: "'கார்பேஜ் இன், கார்பேஜ் அவுட்' (GIGO) என்ற சொல் கணினியின் எந்தப் பண்புடன் மிகவும் நெருக்கமாகத் தொடர்புடையது?",
+        oE: ["Accuracy", "Diligence", "Storage Capacity", "Mobility"],
+        oT: ["துல்லியம்", "விடாமுயற்சி", "சேமிப்புத் திறன்", "இயக்கம்"],
+        a: 0,
+        exp: "GIGO means the quality of output depends strictly on the quality of input, which is directly related to the Accuracy characteristic of a computer."
+    },
+    // 2 (a: 1)
+    {
+        qE: "Which firmware is responsible for loading the operating system into memory during the booting process?",
+        qT: "கணினி தொடங்கும் செயல்முறையின் போது இயக்க முறைமையை நினைவகத்தில் ஏற்றுவதற்குப் பொறுப்பான ஃபார்ம்வேர் எது?",
+        oE: ["CPU", "BIOS", "HDD", "ALU"],
+        oT: ["சிபியு", "பயாஸ்", "ஹெச்டிடி", "ஏஎல்யு"],
+        a: 1,
+        exp: "BIOS (Basic Input/Output System) runs POST, locates the bootloader, and loads the Operating System into RAM during booting."
+    },
+    // 3 (a: 2)
+    {
+        qE: "Which characteristic of a computer ensures that identical input and instructions always produce the same output?",
+        qT: "ஒரே மாதிரியான உள்ளீடு மற்றும் கட்டளைகள் எப்போதும் ஒரே வெளியீட்டைத் தருவதை உறுதி செய்யும் கணினியின் பண்பு எது?",
+        oE: ["Flexibility", "Expansion", "Consistency", "Mobility"],
+        oT: ["நெகிழ்வுத்தன்மை", "விரிவாக்கம்", "நிலைத்தன்மை", "இயக்கம்"],
+        a: 2,
+        exp: "Consistency (or Reliability) ensures that a computer performs the same operations repeatedly with identical results when given identical input."
+    },
+    // 4 (a: 3)
+    {
+        qE: "A computer's characteristic of Accuracy means it can produce precise and correct results as long as what is correct?",
+        qT: "கணினியின் துல்லியம் என்ற பண்பு எது சரியாக இருக்கும் வரை துல்லியமான மற்றும் சரியான முடிவுகளைத் தரும் என்பதைக் குறிக்கிறது?",
+        oE: ["Size of the system's RAM", "Speed of the processor", "Resolution of the display screen", "Input data and instructions"],
+        oT: ["கணினியின் ரேம் அளவு", "செயலியின் வேகம்", "திரையின் தெளிவுத்திறன்", "உள்ளீட்டுத் தரவு மற்றும் கட்டளைகள்"],
+        a: 3,
+        exp: "Based on the GIGO principle, a computer produces 100% accurate results as long as the input data and instructions provided to it are correct."
+    },
+
+    // Block 2 (2, 0, 3, 1)
+    // 5 (a: 2)
+    {
+        qE: "In FIFO (First-In, First-Out) scheduling, which process is executed first by the CPU?",
+        qT: "FIFO (முதலில் வந்தது, முதலில் செல்லும்) திட்டமிடலில், எந்தச் செயல்முறை சிபியு-வால் முதலில் செயல்படுத்தப்படுகிறது?",
+        oE: ["The process that arrives last", "The process with the shortest execution time", "The process that arrives first", "The process with the highest priority"],
+        oT: ["கடைசியாக வரும் செயல்முறை", "குறைந்த செயலாக்க நேரம் கொண்ட செயல்முறை", "முதலில் வரும் செயல்முறை", "அதிக முன்னுரிமை கொண்ட செயல்முறை"],
+        a: 2,
+        exp: "In FIFO scheduling, managed with a queue data structure, the process that enters the ready queue first is executed first."
+    },
+    // 6 (a: 0)
+    {
+        qE: "What is the primary function of the Control Unit (CU) within a CPU?",
+        qT: "சிபியு-விற்குள் உள்ள கட்டுப்பாட்டு அலகின் (CU) முதன்மைச் செயல்பாடு என்ன?",
+        oE: ["Directing the flow of instructions and data", "Performing arithmetic calculations", "Storing user files permanently", "Displaying output on the monitor"],
+        oT: ["கட்டளைகள் மற்றும் தரவுகளின் ஓட்டத்தை வழிநடத்துவது", "எண்கணிதக் கணக்கீடுகளைச் செய்வது", "பயனர் கோப்புகளை நிரந்தரமாகச் சேமிப்பது", "திரையில் வெளியீட்டைக் காட்டுவது"],
+        a: 0,
+        exp: "The Control Unit fetches and decodes instructions and directs the flow of data and operations across all other computer components."
+    },
+    // 7 (a: 3)
+    {
+        qE: "In modern CPUs, what technique is used to execute multiple instructions simultaneously by overlapping their stages?",
+        qT: "நவீன சிபியு-க்களில் பல கட்டளைகளின் நிலைகளை ஒன்றன் மேல் ஒன்றாக இணைத்து ஒரே நேரத்தில் செயல்படுத்தப் பயன்படும் நுட்பம் எது?",
+        oE: ["Serial Processing", "Sequential Execution", "Clock Synchronization", "Pipelining"],
+        oT: ["தொடர் செயலாக்கம்", "வரிசை செயலாக்கம்", "கடிகார ஒத்திசைவு", "பைப்லைனிங்"],
+        a: 3,
+        exp: "Pipelining works like an assembly line, overlapping stages such as Fetch, Decode, Execute, Memory Access, and Write-Back to increase instruction throughput."
+    },
+    // 8 (a: 1)
+    {
+        qE: "Which scheduling algorithm is most prone to the 'convoy effect', where a long-running process blocks shorter processes behind it?",
+        qT: "நீண்ட நேரம் இயங்கும் செயல்முறை அதற்குப் பின்னால் உள்ள சிறிய செயல்முறைகளைத் தடுக்கும் 'கான்வாய் விளைவுக்கு' எளிதில் ஆளாகும் திட்டமிடல் வழிமுறை எது?",
+        oE: ["Shortest Job First", "First-Come, First-Served", "Round Robin", "Priority Scheduling"],
+        oT: ["குறைந்த வேலை முதலில்", "முதலில் வந்தவருக்கு முதலில் சேவை", "ரவுண்ட் ராபின்", "முன்னுரிமை திட்டமிடல்"],
+        a: 1,
+        exp: "First-Come, First-Served (FCFS) is prone to the convoy effect when a CPU-bound process with a long burst time arrives first."
+    },
+
+    // Block 3 (1, 3, 0, 2)
+    // 9 (a: 1)
+    {
+        qE: "Which scheduling algorithm uses time-slicing to ensure fair CPU sharing among processes?",
+        qT: "செயல்முறைகளுக்கு இடையே நியாயமான சிபியு பகிர்வை உறுதி செய்ய நேரப் பகிர்வைப் பயன்படுத்தும் திட்டமிடல் வழிமுறை எது?",
+        oE: ["First-Come, First-Served", "Round Robin", "Last-In, First-Out", "Shortest Job First"],
+        oT: ["முதலில் வந்தவருக்கு முதலில் சேவை", "ரவுண்ட் ராபின்", "கடைசியாக வந்தது முதலில் செல்லும்", "குறைந்த வேலை முதலில்"],
+        a: 1,
+        exp: "Round Robin scheduling uses time-slicing to give every process a fair share of CPU time, preventing any single process from blocking others."
+    },
+    // 10 (a: 3)
+    {
+        qE: "Which concept best describes a 'stored-program computer' as introduced by the Von Neumann architecture?",
+        qT: "வான் நியூமன் கட்டமைப்பால் அறிமுகப்படுத்தப்பட்ட 'சேமிக்கப்பட்ட-நிரல் கணினி' என்ற கருத்தை எது சிறப்பாக விவரிக்கிறது?",
+        oE: ["Separate memory units for data and instructions", "Fixed instructions hardwired into circuitry", "Program execution directly from external storage", "Both data and instructions stored in the same primary memory"],
+        oT: ["தரவு மற்றும் கட்டளைகளுக்குத் தனித்தனி நினைவக அலகுகள்", "சுற்றுகளில் நிரந்தரமாக இணைக்கப்பட்ட நிலையான கட்டளைகள்", "வெளிப்புற சேமிப்பகத்திலிருந்து நேரடியாக நிரல் இயக்கம்", "தரவு மற்றும் கட்டளைகள் இரண்டும் ஒரே முதன்மை நினைவகத்தில் சேமிக்கப்படுவது"],
+        a: 3,
+        exp: "In the Von Neumann architecture, both data and program instructions are stored in the same primary memory (RAM) and fetched sequentially."
+    },
+    // 11 (a: 0)
+    {
+        qE: "What is the fundamental advantage of the Harvard architecture over the Von Neumann architecture?",
+        qT: "வான் நியூமன் கட்டமைப்பை விட ஹார்வர்டு கட்டமைப்பின் அடிப்படை நன்மை என்ன?",
+        oE: ["Allows simultaneous fetching of instructions and data", "Uses a single shared memory space for everything", "Eliminates the need for a Control Unit", "Stores all programs on a hard disk drive"],
+        oT: ["கட்டளைகள் மற்றும் தரவை ஒரே நேரத்தில் பெற அனுமதிக்கிறது", "அனைத்திற்கும் ஒரே பகிரப்பட்ட நினைவக இடத்தைப் பயன்படுத்துகிறது", "கட்டுப்பாட்டு அலகின் தேவையை நீக்குகிறது", "அனைத்து நிரல்களையும் ஹார்ட் டிஸ்கில் சேமிக்கிறது"],
+        a: 0,
+        exp: "The Harvard architecture has physically separate storage and signal pathways for instructions and data, allowing simultaneous fetching."
+    },
+    // 12 (a: 2)
+    {
+        qE: "What is the fundamental difference between a 'cold boot' and a 'warm boot' of a computer system?",
+        qT: "ஒரு கணினி அமைப்பின் 'கோல்ட் பூட்' மற்றும் 'வார்ம் பூட்' ஆகியவற்றுக்கு இடையிலான அடிப்படை வேறுபாடு என்ன?",
+        oE: ["Cold boot preserves open applications; warm boot closes them", "Cold boot is done by software; warm boot is done by hardware error", "Cold boot starts from a powered-off state; warm boot restarts from a running state", "Cold boot skips POST; warm boot runs full hardware diagnostics"],
+        oT: ["கோல்ட் பூட் திறந்த செயலிகளைப் பாதுகாக்கும்; வார்ம் பூட் அவற்றை மூடும்", "கோல்ட் பூட் மென்பொருளால் செய்யப்படும்; வார்ம் பூட் வன்பொருள் பிழையால் நடக்கும்", "கோல்ட் பூட் மின்சாரம் அணைக்கப்பட்ட நிலையிலிருந்து தொடங்கும்; வார்ம் பூட் இயங்கும் நிலையிலிருந்து மறுதொடக்கம் செய்யும்", "கோல்ட் பூட் POST-ஐத் தவிர்க்கும்; வார்ம் பூட் முழு வன்பொருள் சோதனையை நடத்தும்"],
+        a: 2,
+        exp: "A cold boot (hard boot) starts a computer from a completely powered-off state and runs a full POST, while a warm boot (soft boot) restarts it from a running state."
+    },
+
+    // Block 4 (3, 2, 1, 0)
+    // 13 (a: 3)
+    {
+        qE: "Which component of a computer system processes data and executes program instructions?",
+        qT: "ஒரு கணினி அமைப்பில் தரவைச் செயலாக்கி நிரல் கட்டளைகளை இயக்கும் கூறு எது?",
+        oE: ["FDD", "RAM", "HDD", "CPU"],
+        oT: ["எஃப்டிடி", "ரேம்", "ஹெச்டிடி", "சிபியு"],
+        a: 3,
+        exp: "The Central Processing Unit (CPU) is the 'brain' of the computer that processes data and executes instructions."
+    },
+    // 14 (a: 2)
+    {
+        qE: "Which specialized CPU register holds the memory address of the next instruction to be fetched and executed?",
+        qT: "அடுத்து பெறப்பட்டு இயக்கப்பட வேண்டிய கட்டளையின் நினைவக முகவரியை வைத்திருக்கும் சிறப்பு சிபியு பதிவகம் எது?",
+        oE: ["Output register", "Input buffer unit", "Program Counter", "Secondary memory"],
+        oT: ["வெளியீட்டுப் பதிவகம்", "உள்ளீட்டுத் தாங்கல் அலகு", "நிரல் எண்ணி (Program Counter)", "இரண்டாம் நிலை நினைவகம்"],
+        a: 2,
+        exp: "The Program Counter (PC) holds the memory address of the upcoming instruction and automatically increments once it is fetched."
+    },
+    // 15 (a: 1)
+    {
+        qE: "If a CPU has a clock rate of 3.5 GHz, approximately how many clock cycles occur every second?",
+        qT: "ஒரு சிபியு 3.5 ஜிகாஹெர்ட்ஸ் (GHz) கடிகார வேகத்தைக் கொண்டிருந்தால், ஒரு வினாடிக்குத் தோராயமாக எத்தனை கடிகாரச் சுழற்சிகள் நிகழும்?",
+        oE: ["3.5 million cycles per second", "3.5 billion cycles per second", "3.5 thousand cycles per second", "350 cycles per second"],
+        oT: ["வினாடிக்கு 3.5 மில்லியன் சுழற்சிகள்", "வினாடிக்கு 3.5 பில்லியன் சுழற்சிகள்", "வினாடிக்கு 3.5 ஆயிரம் சுழற்சிகள்", "வினாடிக்கு 350 சுழற்சிகள்"],
+        a: 1,
+        exp: "The prefix 'Giga' denotes 10^9 (one billion), so 3.5 GHz equals 3.5 billion cycles per second."
+    },
+    // 16 (a: 0)
+    {
+        qE: "Physically, a Central Processing Unit (CPU) is placed on one or more microchips known as what?",
+        qT: "இயற்பியல் ரீதியாக, ஒரு மையச் செயலாக்க அலகு (CPU) ஒன்று அல்லது அதற்கு மேற்பட்ட மைக்ரோசிப்களில் வைக்கப்படுகிறது; அவை எவ்வாறு அழைக்கப்படுகின்றன?",
+        oE: ["Microprocessors", "Compact disks", "Floppy disks", "Optical drives"],
+        oT: ["நுண்செயலிகள்", "குறுவட்டுகள்", "நெகிழ் வட்டுகள்", "ஆப்டிகல் டிரைவ்கள்"],
+        a: 0,
+        exp: "A CPU is physically implemented as a microprocessor—a single integrated circuit containing the functions of a central processing unit."
+    },
+
+    // Block 5 (0, 2, 1, 3)
+    // 17 (a: 0)
+    {
+        qE: "Which metric indicates the average number of instructions a CPU executes per clock cycle?",
+        qT: "ஒரு கடிகாரச் சுழற்சியில் சிபியு செயல்படுத்தும் சராசரி கட்டளைகளின் எண்ணிக்கையைக் குறிக்கும் அளவீடு எது?",
+        oE: ["IPC (Instructions Per Cycle)", "Core count", "Bus speed", "Cache size"],
+        oT: ["ஐபிசி (சுழற்சிக்கு கட்டளைகள்)", "கோர் எண்ணிக்கை", "பஸ் வேகம்", "கேச் அளவு"],
+        a: 0,
+        exp: "IPC (Instructions Per Cycle) measures how many instructions a CPU can complete in a single clock tick, reflecting architectural efficiency."
+    },
+    // 18 (a: 2)
+    {
+        qE: "What does the abbreviation 'BIOS' stand for?",
+        qT: "'BIOS' என்ற சுருக்கத்தின் விரிவாக்கம் என்ன?",
+        oE: ["Binary Input/Output Storage", "Basic Internal Output Software", "Basic Input/Output System", "Board Information Operating Setup"],
+        oT: ["பைனரி இன்புட்/அவுட்புட் ஸ்டோரேஜ்", "பேசிக் இன்டர்னல் அவுட்புட் சாஃப்ட்வேர்", "பேசிக் இன்புட்/அவுட்புட் சிஸ்டம்", "போர்டு இன்ஃபர்மேஷன் ஆப்பரேட்டிங் செட்டப்"],
+        a: 2,
+        exp: "BIOS stands for Basic Input/Output System; modern computers often use UEFI as its advanced successor."
+    },
+    // 19 (a: 1)
+    {
+        qE: "What test does BIOS perform when a computer is powered on to check that hardware components like RAM and CPU are working properly?",
+        qT: "கணினி இயக்கப்படும்போது ரேம் மற்றும் சிபியு போன்ற வன்பொருள் கூறுகள் சரியாகச் செயல்படுகின்றனவா என்பதைச் சரிபார்க்க பயாஸ் நடத்தும் சோதனை எது?",
+        oE: ["FIFO", "POST", "CMOS", "IPC"],
+        oT: ["ஃபிஃபோ", "போஸ்ட் (POST)", "சிமாஸ்", "ஐபிசி"],
+        a: 1,
+        exp: "BIOS performs the Power-On Self-Test (POST) to verify hardware components before handing control to the Operating System."
+    },
+    // 20 (a: 3)
+    {
+        qE: "Which compact integrated circuit integrates a processor, memory, and input/output peripherals onto a single chip for embedded systems?",
+        qT: "உட்பொதிக்கப்பட்ட அமைப்புகளுக்காக செயலி, நினைவகம் மற்றும் உள்ளீடு/வெளியீட்டு கூறுகளை ஒரே சிப்பில் ஒருங்கிணைக்கும் சாதனம் எது?",
+        oE: ["Motherboard", "System Bus", "Graphic Card", "Microcontroller"],
+        oT: ["மதர்போர்டு", "சிஸ்டம் பஸ்", "கிராபிக் கார்டு", "மைக்ரோகண்ட்ரோலர்"],
+        a: 3,
+        exp: "A microcontroller integrates processing, memory (RAM, ROM, EPROM), and I/O components into one compact chip."
+    },
+
+    // Block 6 (1, 0, 3, 2)
+    // 21 (a: 1)
+    {
+        qE: "What does the abbreviation 'PCB' stand for in computer hardware and electronics?",
+        qT: "கணினி வன்பொருள் மற்றும் மின்னணுவியலில் 'PCB' என்பதன் விரிவாக்கம் என்ன?",
+        oE: ["Physical Circuit Block", "Printed Circuit Board", "Peripheral Control Board", "Primary Cache Buffer"],
+        oT: ["பிசிகல் சர்க்யூட் பிளாக்", "பிரிண்டட் சர்க்யூட் போர்டு", "பெரிஃபெரல் கண்ட்ரோல் போர்டு", "பிரைமரி கேச் பஃபர்"],
+        a: 1,
+        exp: "PCB stands for Printed Circuit Board—a non-conductive board with conductive copper tracks that mechanically supports and electrically connects components."
+    },
+    // 22 (a: 0)
+    {
+        qE: "Which component inside the CPU is responsible for performing all arithmetic calculations and logical comparisons?",
+        qT: "அனைத்து எண்கணிதக் கணக்கீடுகள் மற்றும் தர்க்கரீதியான ஒப்பீடுகளைச் செய்வதற்குப் பொறுப்பான சிபியு-வின் கூறு எது?",
+        oE: ["Arithmetic Logic Unit", "Control Unit", "Random Access Memory", "Motherboard"],
+        oT: ["எண்கணித தர்க்க அலகு", "கட்டுப்பாட்டு அலகு", "ரேண்டம் ஆக்சஸ் மெமரி", "மதர்போர்டு"],
+        a: 0,
+        exp: "The Arithmetic Logic Unit (ALU) executes arithmetic operations (addition, subtraction, etc.) and logical comparisons (AND, OR, NOT)."
+    },
+    // 23 (a: 3)
+    {
+        qE: "What are the small, high-speed storage locations inside the CPU used to hold temporary data during execution called?",
+        qT: "செயலாக்கத்தின் போது தற்காலிகத் தரவை வைத்திருக்க சிபியு-விற்குள் உள்ள சிறிய, அதிவேக சேமிப்பு இடங்கள் எவ்வாறு அழைக்கப்படுகின்றன?",
+        oE: ["Hard Disk Drives", "Floppy Disks", "Compact Disks", "Registers"],
+        oT: ["ஹார்ட் டிஸ்க் டிரைவ்கள்", "நெகிழ் வட்டுகள்", "குறுவட்டுகள்", "பதிவகங்கள் (Registers)"],
+        a: 3,
+        exp: "Registers are small, high-speed internal memory locations inside the CPU that hold temporary data and instructions during execution."
+    },
+    // 24 (a: 2)
+    {
+        qE: "Which two main functions does the CPU primarily perform in a computer system?",
+        qT: "ஒரு கணினி அமைப்பில் சிபியு முதன்மையாகச் செய்யும் இரண்டு முக்கியச் செயல்பாடுகள் யாவை?",
+        oE: ["Display and permanent storage", "Power supply and printing", "Processing and control", "Scanning and internet routing"],
+        oT: ["காட்சிப்படுத்தல் மற்றும் நிரந்தர சேமிப்பு", "மின் விநியோகம் மற்றும் அச்சிடுதல்", "செயலாக்கம் மற்றும் கட்டுப்பாடு", "ஸ்கேனிங் மற்றும் இணைய ரூட்டிங்"],
+        a: 2,
+        exp: "The CPU mainly performs processing (executing instructions and calculations via ALU) and control (coordinating data flow via CU)."
+    },
+
+    // Block 7 (3, 1, 2, 0)
+    // 25 (a: 3)
+    {
+        qE: "Which of the following is correctly matched with both its full form and primary function?",
+        qT: "பின்வருவனவற்றில் அதன் விரிவாக்கம் மற்றும் முதன்மைச் செயல்பாடு ஆகிய இரண்டும் சரியாகப் பொருந்தியுள்ளது எது?",
+        oE: ["RAM – Read Access Memory – Stores files permanently", "PCB – Printed Chip Base – Transfers data to display", "CPU – Central Processing Unit – Stores user files permanently", "ROM – Read Only Memory – Stores boot instructions needed at power-on"],
+        oT: ["RAM – ரீட் ஆக்சஸ் மெமரி – கோப்புகளை நிரந்தரமாகச் சேமிக்கும்", "PCB – பிரிண்டட் சிப் பேஸ் – திரைக்குத் தரவை அனுப்பும்", "CPU – சென்ட்ரல் புராசசிங் யூனிட் – பயனர் கோப்புகளை நிரந்தரமாகச் சேமிக்கும்", "ROM – ரீட் ஒன்லி மெமரி – கணினி தொடங்கத் தேவையான பூட் கட்டளைகளைச் சேமிக்கும்"],
+        a: 3,
+        exp: "ROM (Read Only Memory) is non-volatile memory that stores the BIOS/bootstrapping instructions needed when the computer is powered on."
+    },
+    // 26 (a: 1)
+    {
+        qE: "Which three internal subsystems make up the Central Processing Unit (CPU)?",
+        qT: "மையச் செயலாக்க அலகை (CPU) உருவாக்கும் மூன்று உள் துணை அமைப்புகள் எவை?",
+        oE: ["Monitor, Keyboard, and Mouse", "Control Unit, Arithmetic Unit, and Logic Unit", "HDD, SSD, and Optical Drive", "Printer, Scanner, and Speaker"],
+        oT: ["மானிட்டர், கீபோர்டு மற்றும் மவுஸ்", "கட்டுப்பாட்டு அலகு, எண்கணித அலகு மற்றும் தர்க்க அலகு", "ஹெச்டிடி, எஸ்எஸ்டி மற்றும் ஆப்டிகல் டிரைவ்", "பிரிண்டர், ஸ்கேனர் மற்றும் ஸ்பீக்கர்"],
+        a: 1,
+        exp: "The CPU consists of the Control Unit (CU) and the Arithmetic Logic Unit (Arithmetic Unit and Logic Unit), along with internal registers."
+    },
+    // 27 (a: 2)
+    {
+        qE: "What does the abbreviation 'CPU' stand for in computer systems?",
+        qT: "கணினி அமைப்புகளில் 'CPU' என்பதன் விரிவாக்கம் என்ன?",
+        oE: ["Control Processing Unit", "Central Program Unit", "Central Processing Unit", "Computer Processing Utility"],
+        oT: ["கண்ட்ரோல் புராசசிங் யூனிட்", "சென்ட்ரல் புரோகிராம் யூனிட்", "சென்ட்ரல் புராசசிங் யூனிட்", "கம்ப்யூட்டர் புராசசிங் யூட்டிலிட்டி"],
+        a: 2,
+        exp: "CPU stands for Central Processing Unit, often called the 'brain' of the computer."
+    },
+    // 28 (a: 0)
+    {
+        qE: "What does 'CMOS', the battery-powered chip on a motherboard that stores system configuration like date and time, stand for?",
+        qT: "தேதி மற்றும் நேரம் போன்ற கணினி அமைப்புகளைச் சேமிக்கும் மதர்போர்டின் பேட்டரி மூலம் இயங்கும் சிப்பான 'CMOS' என்பதன் விரிவாக்கம் என்ன?",
+        oE: ["Complementary Metal-Oxide Semiconductor", "Configurable Modular Operating Software", "Computerised Main Operating System", "Central Memory Output System"],
+        oT: ["காம்ப்ளிமெண்டரி மெட்டல்-ஆக்சைடு செமிகண்டக்டர்", "கான்ஃபிகரபிள் மாடுலர் ஆப்பரேட்டிங் சாஃப்ட்வேர்", "கம்ப்யூட்டரைஸ்டு மெயின் ஆப்பரேட்டிங் சிஸ்டம்", "சென்ட்ரல் மெமரி அவுட்புட் சிஸ்டம்"],
+        a: 0,
+        exp: "CMOS stands for Complementary Metal-Oxide Semiconductor; its battery retains BIOS/UEFI settings, date, and time even when powered off."
+    },
+
+    // Block 8 (2, 3, 0, 1)
+    // 29 (a: 2)
+    {
+        qE: "Historically, which motherboard chipset component was directly connected to the CPU to handle high-speed communication with RAM and graphics?",
+        qT: "வரலாற்று ரீதியாக, ரேம் மற்றும் கிராபிக்ஸ் உடனான அதிவேகத் தொடர்பைக் கையாள சிபியு-வுடன் நேரடியாக இணைக்கப்பட்ட மதர்போர்டு சிப்செட் கூறு எது?",
+        oE: ["Southbridge", "ROM", "Northbridge", "PSU"],
+        oT: ["சவுத்பிரிட்ஜ்", "ஆர்ஓஎம்", "நார்த்பிரிட்ஜ்", "பிஎஸ்யு"],
+        a: 2,
+        exp: "The Northbridge (Memory Controller Hub) handled high-speed communications between the CPU, RAM, and PCIe graphics card."
+    },
+    // 30 (a: 3)
+    {
+        qE: "Which characteristic of a CPU primarily determines how many clock cycles (and instructions) it can process per second?",
+        qT: "ஒரு சிபியு ஒரு வினாடிக்கு எத்தனை கடிகாரச் சுழற்சிகளைச் செயலாக்க முடியும் என்பதை முதன்மையாகத் தீர்மானிக்கும் பண்பு எது?",
+        oE: ["Power consumption", "Physical weight", "Screen size", "Clock speed"],
+        oT: ["மின் நுகர்வு", "இயற்பியல் எடை", "திரை அளவு", "கடிகார வேகம்"],
+        a: 3,
+        exp: "Clock speed, measured in Hertz (typically Gigahertz or GHz), determines the number of cycles a CPU executes per second."
+    },
+    // 31 (a: 0)
+    {
+        qE: "Which of the following statements about Printed Circuit Boards (PCBs) is INCORRECT?",
+        qT: "பிரிண்டட் சர்க்யூட் போர்டுகள் (PCBs) பற்றிய பின்வரும் கூற்றுகளில் தவறானது எது?",
+        oE: ["PCBs serve only desktop computers and not portable devices", "PCBs hold and connect electronic components using conductive tracks", "PCBs provide a base to support and organize hardware parts", "Complex devices may use multilayer PCBs to fit more circuitry"],
+        oT: ["பிசிபிக்கள் டெஸ்க்டாப் கணினிகளுக்கு மட்டுமே பயன்படும், கையடக்கச் சாதனங்களுக்கு அல்ல", "பிசிபிக்கள் கடத்தும் தடங்கள் மூலம் மின்னணு கூறுகளை இணைக்கின்றன", "பிசிபிக்கள் வன்பொருள் பாகங்களைத் தாங்கி ஒழுங்கமைக்க அடித்தளத்தை வழங்குகின்றன", "சிக்கலான சாதனங்கள் பல அடுக்கு பிசிபிக்களைப் பயன்படுத்தலாம்"],
+        a: 0,
+        exp: "PCBs are essential in almost all modern electronic devices, including portable devices like smartphones, tablets, laptops, and wearables."
+    },
+    // 32 (a: 1)
+    {
+        qE: "What is the primary advantage of a multi-core processor compared to a single-core processor with the same clock speed?",
+        qT: "ஒரே கடிகார வேகம் கொண்ட ஒற்றைக்-கோர் செயலியுடன் ஒப்பிடும்போது பல-கோர் செயலியின் முதன்மை நன்மை என்ன?",
+        oE: ["Increased capacity of the system's main RAM", "Improved ability to handle and execute multiple separate processes concurrently", "Elimination of the need for an operating system", "Permanent storage of user files inside the CPU"],
+        oT: ["கணினியின் முதன்மை ரேம் திறன் அதிகரிப்பு", "பல தனித்தனி செயல்முறைகளை ஒரே நேரத்தில் கையாளும் மற்றும் இயக்கும் மேம்பட்ட திறன்", "இயக்க முறைமையின் தேவையை நீக்குவது", "சிபியு-விற்குள் பயனர் கோப்புகளை நிரந்தரமாகச் சேமிப்பது"],
+        a: 1,
+        exp: "A multi-core processor has two or more independent cores, significantly improving multitasking by executing multiple separate processes concurrently."
+    },
+
+    // Block 9 (0, 3, 2, 1)
+    // 33 (a: 0)
+    {
+        qE: "Which of the following components is NOT an internal part of the Central Processing Unit (CPU)?",
+        qT: "பின்வரும் கூறுகளில் எது மையச் செயலாக்க அலகின் (CPU) உள் பகுதி அல்ல?",
+        oE: ["Hard Disk Drive", "Arithmetic Logic Unit", "Control Unit", "Cache memory"],
+        oT: ["ஹார்ட் டிஸ்க் டிரைவ்", "எண்கணித தர்க்க அலகு", "கட்டுப்பாட்டு அலகு", "கேச் நினைவகம்"],
+        a: 0,
+        exp: "A Hard Disk Drive (HDD) is a secondary storage device for long-term data retention and is not part of the CPU core."
+    },
+    // 34 (a: 3)
+    {
+        qE: "Which of the following hardware components is NOT a part of the core CPU architecture?",
+        qT: "பின்வரும் வன்பொருள் கூறுகளில் எது சிபியு கட்டமைப்பின் ஒரு பகுதி அல்ல?",
+        oE: ["Arithmetic Logic Unit", "Control Unit", "Registers", "Graphic Card"],
+        oT: ["எண்கணித தர்க்க அலகு", "கட்டுப்பாட்டு அலகு", "பதிவகங்கள்", "கிராபிக் கார்டு"],
+        a: 3,
+        exp: "A dedicated Graphic Card (GPU) is a separate hardware component specialized for rendering images and video, distinct from the core CPU."
+    },
+    // 35 (a: 2)
+    {
+        qE: "Which component of a computer system is primarily responsible for rendering visual elements displayed on the monitor?",
+        qT: "திரையில் காட்டப்படும் காட்சி கூறுகளை உருவாக்குவதற்கு முதன்மையாகப் பொறுப்பான கணினி கூறு எது?",
+        oE: ["Motherboard chipset", "Random Access Memory", "Graphics Processing Unit", "Power Supply Unit"],
+        oT: ["மதர்போர்டு சிப்செட்", "ரேண்டம் ஆக்சஸ் மெமரி", "கிராபிக்ஸ் செயலாக்க அலகு", "மின் விநியோக அலகு"],
+        a: 2,
+        exp: "The Graphics Processing Unit (GPU) is optimized for parallel processing to rapidly create images in a frame buffer for display."
+    },
+    // 36 (a: 1)
+    {
+        qE: "Which component of a computer system is responsible for managing and supplying electrical power to internal hardware?",
+        qT: "கணினியின் உள் வன்பொருள் பாகங்களுக்கு மின்சாரத்தை நிர்வகித்து வழங்குவதற்குப் பொறுப்பான கூறு எது?",
+        oE: ["Central Processing Unit", "Power Supply Unit", "Arithmetic Logic Unit", "Graphics Processing Unit"],
+        oT: ["மையச் செயலாக்க அலகு", "மின் விநியோக அலகு", "எண்கணித தர்க்க அலகு", "கிராபிக்ஸ் செயலாக்க அலகு"],
+        a: 1,
+        exp: "Managing and supplying power is the role of the Power Supply Unit (PSU)."
+    },
+
+    // Block 10 (1, 2, 0, 3)
+    // 37 (a: 1)
+    {
+        qE: "What does the abbreviation 'RAM' stand for?",
+        qT: "'RAM' என்ற சுருக்கத்தின் விரிவாக்கம் என்ன?",
+        oE: ["Read Access Memory", "Random Access Memory", "Rapid Action Memory", "Read Always Memory"],
+        oT: ["ரீட் ஆக்சஸ் மெமரி", "ரேண்டம் ஆக்சஸ் மெமரி", "ரேபிட் ஆக்சன் மெமரி", "ரீட் ஆல்வேஸ் மெமரி"],
+        a: 1,
+        exp: "RAM stands for Random Access Memory, which is volatile primary memory used for temporary data storage while the computer is running."
+    },
+    // 38 (a: 2)
+    {
+        qE: "What is the main purpose of Cache memory in a computer system?",
+        qT: "ஒரு கணினி அமைப்பில் கேச் நினைவகத்தின் (Cache memory) முக்கிய நோக்கம் என்ன?",
+        oE: ["Permanent long-term storage of user files", "Rendering 3D graphics on the monitor", "Storing frequently used data close to the CPU to reduce latency", "Managing electrical power supply"],
+        oT: ["பயனர் கோப்புகளை நிரந்தரமாக நீண்ட காலத்திற்குச் சேமிப்பது", "திரையில் 3டி கிராபிக்ஸை உருவாக்குவது", "தாமதத்தைக் குறைக்க அடிக்கடி பயன்படுத்தப்படும் தரவை சிபியு-விற்கு அருகில் சேமிப்பது", "மின் விநியோகத்தை நிர்வகிப்பது"],
+        a: 2,
+        exp: "Cache memory is high-speed volatile memory that stores frequently used data closer to the processor to speed up access."
+    },
+    // 39 (a: 0)
+    {
+        qE: "What does the modern successor to traditional BIOS, known as 'UEFI', stand for?",
+        qT: "பாரம்பரிய பயாஸுக்கு நவீன மாற்றாக உள்ள 'UEFI' என்பதன் விரிவாக்கம் என்ன?",
+        oE: ["Unified Extensible Firmware Interface", "Universal Electronic File Interface", "User Extended Format Integration", "Unified Execution Framework Index"],
+        oT: ["யூனிஃபைட் எக்ஸ்டென்சிபிள் ஃபார்ம்வேர் இன்டர்ஃபேஸ்", "யுனிவர்சல் எலக்ட்ரானிக் ஃபைல் இன்டர்ஃபேஸ்", "யூசர் எக்ஸ்டென்டட் ஃபார்மேட் இன்டெக்ரேஷன்", "யூனிஃபைட் எக்ஸிகியூஷன் ஃப்ரேம்வொர்க் இன்டெக்ஸ்"],
+        a: 0,
+        exp: "UEFI stands for Unified Extensible Firmware Interface, an advanced successor to traditional BIOS."
+    },
+    // 40 (a: 3)
+    {
+        qE: "In the metric prefix system used for CPU clock rates, what does 'Mega' (M) represent?",
+        qT: "சிபியு கடிகார வேகங்களுக்குப் பயன்படுத்தப்படும் அளவீட்டு முறையில் 'மெகா' (M) என்பது எதைக் குறிக்கிறது?",
+        oE: ["10^3 (thousands)", "10^9 (billions)", "10^12 (trillions)", "10^6 (millions)"],
+        oT: ["10^3 (ஆயிரம்)", "10^9 (பில்லியன்)", "10^12 (டிரில்லியன்)", "10^6 (மில்லியன்)"],
+        a: 3,
+        exp: "'Kilo' (k) represents 10^3 (thousands), 'Mega' (M) represents 10^6 (millions), and 'Giga' (G) represents 10^9 (billions)."
+    },
+
+    // Block 11 (2, 0, 1, 3)
+    // 41 (a: 2)
+    {
+        qE: "What is the role of the System Bus in a computer?",
+        qT: "கணினியில் சிஸ்டம் பஸ் (System Bus) வகிக்கும் பங்கு என்ன?",
+        oE: ["Performs arithmetic calculations", "Stores the operating system permanently", "Acts as a pathway of cables and connectors carrying data between components", "Cools down the microprocessor"],
+        oT: ["எண்கணிதக் கணக்கீடுகளைச் செய்கிறது", "இயக்க முறைமையை நிரந்தரமாகச் சேமிக்கிறது", "கூறுகளுக்கு இடையே தரவைக் கொண்டு செல்லும் கேபிள்கள் மற்றும் இணைப்பிகளின் பாதையாகச் செயல்படுகிறது", "நுண்செயலியைக் குளிர்விக்கிறது"],
+        a: 2,
+        exp: "A system bus is a pathway composed of cables and connectors used to carry data, addresses, and control signals between computer components."
+    },
+    // 42 (a: 0)
+    {
+        qE: "Which scheduling algorithm prioritizes tasks based on their burst time (shortest execution time)?",
+        qT: "செயல்பாடுகளின் குறைந்த செயலாக்க நேரத்தின் அடிப்படையில் முன்னுரிமை அளிக்கும் திட்டமிடல் வழிமுறை எது?",
+        oE: ["Shortest Job First", "First-Come, First-Served", "Last-In, First-Out", "Round Robin"],
+        oT: ["குறைந்த வேலை முதலில்", "முதலில் வந்தவருக்கு முதலில் சேவை", "கடைசியாக வந்தது முதலில் செல்லும்", "ரவுண்ட் ராபின்"],
+        a: 0,
+        exp: "Shortest Job First (SJF) scheduling prioritizes tasks with the shortest execution (burst) time, helping avoid the convoy effect."
+    },
+    // 43 (a: 1)
+    {
+        qE: "Which obsolete storage device is represented by the abbreviation 'FDD'?",
+        qT: "'FDD' என்ற சுருக்கத்தால் குறிக்கப்படும் பழைய சேமிப்பு சாதனம் எது?",
+        oE: ["Fast Data Drive", "Floppy Disk Drive", "Fixed Digital Disk", "Flash Data Device"],
+        oT: ["ஃபாஸ்ட் டேட்டா டிரைவ்", "நெகிழ் வட்டு இயக்கி (Floppy Disk Drive)", "ஃபிக்ஸட் டிஜிட்டல் டிஸ்க்", "ஃபிளாஷ் டேட்டா டிவைஸ்"],
+        a: 1,
+        exp: "FDD stands for Floppy Disk Drive, an obsolete storage device."
+    },
+    // 44 (a: 3)
+    {
+        qE: "Where are the microscopic electronic switches that form logic gates inside a modern microprocessor located?",
+        qT: "நவீன நுண்செயலிக்குள் தர்க்க வாயில்களை (Logic gates) உருவாக்கும் நுண்ணிய மின்னணு சுவிட்சுகள் எவ்வாறு அழைக்கப்படுகின்றன?",
+        oE: ["Compact disks", "Power supplies", "Optical drives", "Transistors"],
+        oT: ["குறுவட்டுகள்", "மின் விநியோகிகள்", "ஆப்டிகல் டிரைவ்கள்", "டிரான்சிஸ்டர்கள்"],
+        a: 3,
+        exp: "Transistors are the microscopic electronic switches that make up logic gates inside a microprocessor; modern CPUs contain billions of them."
+    },
+
+    // Extra 1 Standard MCQ (a: 0)
+    // 45 (a: 0)
+    {
+        qE: "If a CPU has a clock speed of 3.2 GHz, how many cycles does it execute per second?",
+        qT: "ஒரு சிபியு 3.2 ஜிகாஹெர்ட்ஸ் கடிகார வேகத்தைக் கொண்டிருந்தால், அது ஒரு வினாடிக்கு எத்தனை சுழற்சிகளை இயக்கும்?",
+        oE: ["3.2 billion cycles per second", "3.2 million cycles per second", "3.2 thousand cycles per second", "320 cycles per second"],
+        oT: ["வினாடிக்கு 3.2 பில்லியன் சுழற்சிகள்", "வினாடிக்கு 3.2 மில்லியன் சுழற்சிகள்", "வினாடிக்கு 3.2 ஆயிரம் சுழற்சிகள்", "வினாடிக்கு 320 சுழற்சிகள்"],
+        a: 0,
+        exp: "A CPU with a clock speed of 3.2 GHz executes 3.2 billion cycles per second."
+    },
+
+    // ================= 5 STATEMENT-BASED QUESTIONS (Q46 - Q50) =================
+    // 46 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. RAM is volatile memory that loses all stored data when the power is turned off.\n2. ROM is volatile memory that loses its boot instructions when the computer shuts down.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ரேம் (RAM) என்பது மின்சாரம் துண்டிக்கப்படும்போது சேமிக்கப்பட்ட அனைத்துத் தரவையும் இழக்கும் அழியும் நினைவகமாகும்.\n2. ரோம் (ROM) என்பது கணினி அணைக்கப்படும்போது அதன் பூட் கட்டளைகளை இழக்கும் அழியும் நினைவகமாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because ROM (Read Only Memory) is non-volatile and retains boot instructions without power."
+    },
+    // 47 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. The Control Unit (CU) executes all mathematical calculations like addition and subtraction.\n2. The Arithmetic Logic Unit (ALU) performs mathematical calculations and logical comparisons.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கட்டுப்பாட்டு அலகு (CU) கூட்டல் மற்றும் கழித்தல் போன்ற அனைத்து கணிதக் கணக்கீடுகளையும் செய்கிறது.\n2. எண்கணித தர்க்க அலகு (ALU) கணிதக் கணக்கீடுகள் மற்றும் தர்க்க ஒப்பீடுகளைச் செய்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because the CU coordinates and directs operations, while the ALU performs calculations. Statement 2 is correct."
+    },
+    // 48 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. A cold boot triggers a full Power-On Self-Test (POST) from a powered-off state.\n2. A warm boot restarts the operating system via software commands without cutting main electrical power.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கோல்ட் பூட் மின்சாரம் அணைக்கப்பட்ட நிலையிலிருந்து முழு POST சோதனையைத் தூண்டுகிறது.\n2. வார்ம் பூட் முதன்மை மின்சாரத்தைத் துண்டிக்காமல் மென்பொருள் கட்டளைகள் மூலம் இயக்க முறைமையை மறுதொடக்கம் செய்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 49 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. The Von Neumann architecture uses physically separate memory spaces for data and instructions.\n2. The Harvard architecture uses a single shared memory space for both data and instructions.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வான் நியூமன் கட்டமைப்பு தரவு மற்றும் கட்டளைகளுக்கு இயற்பியல் ரீதியாகத் தனித்தனி நினைவக இடங்களைப் பயன்படுத்துகிறது.\n2. ஹார்வர்டு கட்டமைப்பு தரவு மற்றும் கட்டளைகள் இரண்டிற்கும் ஒரே பகிரப்பட்ட நினைவக இடத்தைப் பயன்படுத்துகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because the two architectures are swapped: Von Neumann uses a single shared memory space, while Harvard uses separate memory spaces."
+    },
+    // 50 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. A Hard Disk Drive (HDD) is an internal component of the CPU core.\n2. A CMOS battery retains system configuration settings such as date and time even when the computer is powered off.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஹார்ட் டிஸ்க் டிரைவ் (HDD) என்பது சிபியு கோரின் உள் பகுதியாகும்.\n2. கணினி அணைக்கப்பட்டிருந்தாலும் தேதி மற்றும் நேரம் போன்ற அமைப்புகளை சிமாஸ் பேட்டரி தக்கவைத்துக் கொள்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because an HDD is a secondary storage device, not part of the CPU core. Statement 2 is correct."
+    }
+];
+let quizData = [];
+let currentQ = 0;
+let answers = [];
+let status = []; // 0: Not Visited, 1: Not Answered, 2: Answered, 3: Marked, 4: Answered & Marked
+
+// Shuffle array algorithm
+function shuffleArray(array) {
+    let shuffled = array.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Switch Views
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+}
+
+function startQuiz() {
+    quizData = shuffleArray(baseQuizData);
+    answers = new Array(50).fill(null);
+    status = new Array(50).fill(0);
+    
+    switchView('view-quiz');
+    
+    buildPalette();
+    loadQuestion(0);
+    startTimer();
+    
+    if(window.innerWidth <= 768) {
+        document.getElementById('close-palette-btn').style.display = 'block';
+    }
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    for(let i=0; i<50; i++) {
+        let bubble = document.createElement('div');
+        bubble.className = 'q-bubble status-' + status[i];
+        bubble.innerText = (i+1);
+        bubble.id = 'pb-' + i;
+        bubble.onclick = () => jumpToQuestion(i);
+        grid.appendChild(bubble);
+    }
+}
+
+function syncAnswer() {
+    let selected = document.querySelector('input[name="opt"]:checked');
+    if(selected) {
+        answers[currentQ] = parseInt(selected.value);
+    } else {
+        answers[currentQ] = null;
+    }
+}
+
+function updatePaletteCSS() {
+    for(let i=0; i<50; i++) {
+        let bubble = document.getElementById('pb-' + i);
+        bubble.className = 'q-bubble status-' + status[i];
+        if(i === currentQ) bubble.classList.add('active');
+    }
+}
+
+function loadQuestion(index) {
+    if(status[currentQ] === 0) {
+        status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    }
+    
+    currentQ = index;
+    if(status[currentQ] === 0) status[currentQ] = 1;
+
+    document.getElementById('q-no').innerText = "Question " + (currentQ + 1);
+    
+    // Format statement questions with line breaks
+    let qTextEn = quizData[currentQ].qE.replace(/\n/g, "<br>");
+    let qTextTa = quizData[currentQ].qT.replace(/\n/g, "<br>");
+    
+    document.getElementById('q-text-en').innerHTML = qTextEn;
+    document.getElementById('q-text-ta').innerHTML = qTextTa;
+
+    let optHtml = '';
+    for(let i=0; i<4; i++) {
+        let checked = (answers[currentQ] === i) ? 'checked' : '';
+        optHtml += `
+            <label class="option-label">
+                <input type="radio" name="opt" value="${i}" ${checked} onchange="syncAnswer()">
+                <div>
+                    <div>${quizData[currentQ].oE[i]}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">${quizData[currentQ].oT[i]}</div>
+                </div>
+            </label>
+        `;
+    }
+    document.getElementById('options-container').innerHTML = optHtml;
+    
+    // Clear scroll position to top of container when moving to a new question
+    document.querySelector('.question-scroll-area').scrollTop = 0;
+    
+    updatePaletteCSS();
+}
+
+function jumpToQuestion(i) {
+    syncAnswer();
+    loadQuestion(i);
+    if(window.innerWidth <= 768) togglePalette();
+}
+
+function saveAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    if(currentQ < 49) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function markAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 4 : 3;
+    if(currentQ < 49) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function clearResponse() {
+    answers[currentQ] = null;
+    status[currentQ] = 1;
+    loadQuestion(currentQ);
+}
+
+function prevQuestion() {
+    syncAnswer();
+    if(currentQ > 0) loadQuestion(currentQ - 1);
+}
+
+function togglePalette() {
+    document.getElementById('palette').classList.toggle('open');
+}
+
+// Timer Logic
+let timeLimit = 15 * 60; // 15 mins
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLimit--;
+        let m = Math.floor(timeLimit / 60).toString().padStart(2, '0');
+        let s = (timeLimit % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = m + ':' + s;
+        if(timeLimit <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    }, 1000);
+}
+
+// Custom Submit Modals
+function showSubmitConfirm() {
+    syncAnswer();
+    let unattempted = answers.filter(a => a === null).length;
+    let warningTxt = document.getElementById('unanswered-warning');
+    if(unattempted > 0) {
+        warningTxt.innerText = `You have ${unattempted} unattempted questions!`;
+        warningTxt.style.display = 'block';
+    } else {
+        warningTxt.style.display = 'none';
+    }
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeSubmitConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById('confirm-modal').style.display = 'none';
+    syncAnswer();
+    
+    let correct = 0, wrong = 0, unattempted = 0;
+    
+    quizData.forEach((q, i) => {
+        if(answers[i] === null) unattempted++;
+        else if(answers[i] === q.a) correct++;
+        else wrong++;
+    });
+    
+    let score = correct - (wrong * 0.3333);
+    
+    document.getElementById('res-score').innerText = score.toFixed(2);
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    document.getElementById('res-unattempted').innerText = unattempted;
+    
+    switchView('view-results');
+}
+
+// Detailed Review with Tabs
+function showDetailedReview() {
+    let htmlCorrect = '';
+    let htmlWrong = '';
+    let htmlUnattempted = '';
+    
+    quizData.forEach((q, i) => {
+        let isAttempted = answers[i] !== null;
+        let isCorrect = isAttempted && answers[i] === q.a;
+        let cssClass = !isAttempted ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        let chosenText = isAttempted ? q.oE[answers[i]] : "None";
+        let correctText = q.oE[q.a];
+        
+        let qText = q.qE.replace(/\n/g, "<br>");
+        let tagHtml = !isAttempted ? `<span class="answer-tag tag-unattempted">Unattempted</span>` : 
+                      isCorrect ? `<span class="answer-tag tag-correct">Correct (+1.0)</span>` : 
+                      `<span class="answer-tag tag-wrong">Incorrect (-0.33)</span>`;
+                      
+        let explanationText = q.exp || `The correct answer is ${correctText}.`;
+        
+        let itemHtml = `
+            <div class="review-item ${cssClass}">
+                <strong style="font-size: 1.1rem; color: #fff;">Q${i+1}: ${qText}</strong><br>
+                ${tagHtml}
+                <div style="margin-top: 15px; font-size: 0.95rem; display: grid; gap: 8px;">
+                    <div><span style="color: var(--text-secondary)">Your Answer:</span> <span style="color: ${!isAttempted ? '#9e9e9e' : isCorrect ? 'var(--color-answered)' : 'var(--color-not-answered)'}">${chosenText}</span></div>
+                    <div><span style="color: var(--text-secondary)">Correct Answer:</span> <span style="color: var(--color-answered); font-weight: bold;">${correctText}</span></div>
+                </div>
+                <div class="explanation-box">
+                    <strong style="color: var(--primary-cyan);">Explanation:</strong><br>
+                    ${explanationText}
+                </div>
+            </div>
+        `;
+        
+        if (!isAttempted) htmlUnattempted += itemHtml;
+        else if (isCorrect) htmlCorrect += itemHtml;
+        else htmlWrong += itemHtml;
+    });
+    
+    // Inject Content
+    document.getElementById('review-content-correct').innerHTML = htmlCorrect || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>No correct answers recorded in this session.</div>";
+    document.getElementById('review-content-wrong').innerHTML = htmlWrong || "<div style='text-align:center; padding: 30px; color: var(--color-answered); font-weight: bold;'>Amazing job! You had no incorrect answers!</div>";
+    document.getElementById('review-content-unattempted').innerHTML = htmlUnattempted || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>You attempted every single question. Great effort!</div>";
+    
+    // Setup Tab counts
+    document.getElementById('tab-count-correct').innerText = document.getElementById('res-correct').innerText;
+    document.getElementById('tab-count-wrong').innerText = document.getElementById('res-wrong').innerText;
+    document.getElementById('tab-count-unattempted').innerText = document.getElementById('res-unattempted').innerText;
+    
+    // Display Section
+    document.getElementById('post-exam-actions').style.display = 'none';
+    document.getElementById('detailed-review-section').style.display = 'block';
+    
+    // Default to the first tab that has data
+    if (htmlWrong) switchTab('wrong');
+    else if (htmlCorrect) switchTab('correct');
+    else switchTab('unattempted');
+}
+
+function switchTab(tabId) {
+    // Reset buttons and content visibility
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Activate chosen tab
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    document.getElementById(`review-content-${tabId}`).classList.add('active');
+}
+</script>
+</body>
+</html>
+
+```
